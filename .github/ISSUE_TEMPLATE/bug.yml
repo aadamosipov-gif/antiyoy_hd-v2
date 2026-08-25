@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a reproducible defect in the non-commercial fork.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Preserve private/non-commercial data boundaries; do not attach secrets or third-party content without permission.
+  - type: input
+    id: version
+    attributes:
+      label: Build and commit
+      description: Include the startup build string and Git commit.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows desktop
+        - Linux desktop
+        - macOS desktop
+        - Headless test
+        - Other upstream platform
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      placeholder: Numbered steps from launch or a clean test fixture.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and logs
+      description: Include the exception and whether a real window or only headless/compile checks were used.
+    validations:
+      required: true
+  - type: textarea
+    id: save
+    attributes:
+      label: Save/level-code impact
+      description: State whether loading, saving, replays, or classic compatibility is involved.
+  - type: textarea
+    id: performance_art
+    attributes:
+      label: Performance or art impact
+      description: Note regressions, atlas changes, scaling, or visual/audio symptoms.

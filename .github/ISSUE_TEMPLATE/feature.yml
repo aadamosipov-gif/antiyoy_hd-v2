@@ -1,0 +1,54 @@
+name: Feature proposal
+description: Propose scoped work for a future milestone; this is not implementation approval.
+title: "proposal: "
+labels:
+  - enhancement
+body:
+  - type: input
+    id: milestone
+    attributes:
+      label: Proposed milestone
+      placeholder: Milestone number and feature branch
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and user outcome
+      description: Describe the need without prescribing unrelated refactors.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: In scope and out of scope
+    validations:
+      required: true
+  - type: textarea
+    id: architecture
+    attributes:
+      label: State ownership and architecture
+      description: Explain where authoritative state lives; UI-only gameplay state is not acceptable.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Save and classic compatibility
+      description: Include serialization versioning, migration, determinism, and legacy behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Performance and art impact
+      description: Include measurement plans and art-manifest/atlas needs.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance tests
+      description: List automated and manual evidence required for completion.
+    validations:
+      required: true

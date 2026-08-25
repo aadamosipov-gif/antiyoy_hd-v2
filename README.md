@@ -14,3 +14,9 @@ How to get started:
 Some essential files are missing from the repository (like android manifest or gradle files). You are supposed to already have some basic experience with libGDX then it should not be a problem. 
 
 If you have any questions about this project (how to set it up/why it doesn't compile/why it crashes on startup) then email me at yiotro93@gmail.com, I'll help you. 
+
+## This fork
+
+This repository is a private, non-commercial expansion fork. The original game, source, and assets are by yiotro; the preserved upstream baseline is tagged `upstream-yiotro-120bd3c`.
+
+Milestone 0 adds a reproducible desktop development shell without adding gameplay. See [docs/BUILD.md](docs/BUILD.md) to build and run it, [docs/TESTING.md](docs/TESTING.md) for verification, and [NOTICE_NONCOMMERCIAL.md](NOTICE_NONCOMMERCIAL.md) for the project restriction and attribution.
