@@ -4,9 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.StringTokenizer;
 
 public class AtlasLoader {
 
@@ -34,37 +32,90 @@ public class AtlasLoader {
     protected void loadEverything() {
         atlasRegion = GraphicsYio.loadTextureRegion(srcName, antialias);
         FileHandle fileHandle = Gdx.files.internal(txtFileName);
-        String atlasStructure = fileHandle.readString();
-        ArrayList<String> lines = new ArrayList<>();
-        StringTokenizer stringTokenizer = new StringTokenizer(atlasStructure, "\n");
-        while (stringTokenizer.hasMoreTokens()) {
-            String token = stringTokenizer.nextToken();
-            if (token.contains("rows=")) {
-                String s = token.substring(5, token.length() - 1);
-                rows = Integer.parseInt(s);
+        AtlasStructure atlasStructure = parseStructure(fileHandle.readString());
+        rows = atlasStructure.rows;
+        mapMetrics = atlasStructure.mapMetrics;
+    }
+
+
+    static AtlasStructure parseStructure(String source) {
+        if (source == null) throw new IllegalArgumentException("Atlas structure is null");
+
+        HashMap<String, RectangleYio> metrics = new HashMap<>();
+        Integer parsedRows = null;
+        String[] lines = source.split("\\r?\\n");
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            if (line.isEmpty() || line.startsWith("compression=")) continue;
+
+            if (line.startsWith("rows=")) {
+                if (parsedRows != null) {
+                    throw malformed(i, "duplicate rows declaration");
+                }
+                parsedRows = parsePositiveInteger(line.substring("rows=".length()), i, "rows");
+                continue;
             }
-            if (token.length() > 5 && !token.contains("compression=") && !token.contains("rows=")) {
-                lines.add(token);
+
+            int separatorIndex = line.indexOf('#');
+            if (separatorIndex <= 0 || separatorIndex != line.lastIndexOf('#')) {
+                throw malformed(i, "entry must contain one '#' after a non-empty sprite name");
+            }
+
+            String fileName = line.substring(0, separatorIndex);
+            String[] values = line.substring(separatorIndex + 1).trim().split("\\s+");
+            if (values.length != 4) {
+                throw malformed(i, "entry must contain exactly four integers");
+            }
+
+            int x = parseNonNegativeInteger(values[0], i, "x");
+            int y = parseNonNegativeInteger(values[1], i, "y");
+            int width = parsePositiveInteger(values[2], i, "width");
+            int height = parsePositiveInteger(values[3], i, "height");
+            if (metrics.put(fileName, new RectangleYio(x, y, width, height)) != null) {
+                throw malformed(i, "duplicate sprite name: " + fileName);
             }
         }
-        mapMetrics = new HashMap<>();
-        for (String line : lines) {
-            applyLine(line);
+
+        if (parsedRows == null) {
+            throw new IllegalArgumentException("Atlas structure is missing rows declaration");
+        }
+        return new AtlasStructure(parsedRows, metrics);
+    }
+
+
+    private static int parsePositiveInteger(String source, int lineIndex, String fieldName) {
+        int value = parseNonNegativeInteger(source, lineIndex, fieldName);
+        if (value == 0) throw malformed(lineIndex, fieldName + " must be positive");
+        return value;
+    }
+
+
+    private static int parseNonNegativeInteger(String source, int lineIndex, String fieldName) {
+        try {
+            int value = Integer.parseInt(source);
+            if (value < 0) throw malformed(lineIndex, fieldName + " must not be negative");
+            return value;
+        } catch (NumberFormatException e) {
+            throw malformed(lineIndex, fieldName + " is not an integer: " + source);
         }
     }
 
 
-    private void applyLine(String line) {
-        int charPos = line.indexOf("#");
-        String fileName = line.substring(0, charPos);
-        String sizeString = line.substring(charPos + 1, line.length() - 1);
-        String[] split = sizeString.split(" ");
-        int x = Integer.valueOf(split[0]);
-        int y = Integer.valueOf(split[1]);
-        int width = Integer.valueOf(split[2]);
-        int height = Integer.valueOf(split[3]);
-        RectangleYio rect = new RectangleYio(x, y, width, height);
-        mapMetrics.put(fileName, rect);
+    private static IllegalArgumentException malformed(int lineIndex, String problem) {
+        return new IllegalArgumentException("Malformed atlas structure at line " + (lineIndex + 1) + ": " + problem);
+    }
+
+
+    static class AtlasStructure {
+
+        final int rows;
+        final HashMap<String, RectangleYio> mapMetrics;
+
+
+        AtlasStructure(int rows, HashMap<String, RectangleYio> mapMetrics) {
+            this.rows = rows;
+            this.mapMetrics = mapMetrics;
+        }
     }
 
 

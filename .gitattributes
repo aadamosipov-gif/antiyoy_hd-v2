@@ -9,3 +9,4 @@ gradlew.bat text eol=crlf
 *.jar binary
 *.ttf binary
 *.mp3 binary
+assets/**/atlas_structure.txt -text
