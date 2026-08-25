@@ -2,10 +2,22 @@ plugins {
     id 'java-library'
 }
 
+def generatedBuildInfoDirectory = layout.buildDirectory.dir('generated/resources/buildInfo')
+
+tasks.register('generateBuildInfo', Copy) {
+    from file('src/buildInfo')
+    into generatedBuildInfoDirectory
+    filteringCharset = 'UTF-8'
+    expand(
+            projectVersion: rootProject.version.toString(),
+            upstreamCommit: rootProject.upstreamCommit
+    )
+}
+
 sourceSets {
     main {
         java.srcDirs = [rootProject.file('src')]
-        resources.srcDirs = [rootProject.file('assets')]
+        resources.srcDirs = [rootProject.file('assets'), generatedBuildInfoDirectory]
     }
     test {
         java.srcDirs = [file('src/test/java')]
@@ -24,5 +36,6 @@ dependencies {
 }
 
 tasks.named('processResources') {
+    dependsOn 'generateBuildInfo'
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }

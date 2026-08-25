@@ -1,12 +1,45 @@
 package yio.tro.onliyoy;
 
-/** Build metadata kept static so identical sources produce identical bytecode. */
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
+
+/** Deterministic build metadata generated from the authoritative Gradle properties. */
 public final class BuildInfo {
 
-    public static final String VERSION = "0.0.0-m0";
-    public static final String UPSTREAM_COMMIT = "120bd3c60eef1eccdda583cd5d9d70b1c493e4f5";
+    public static final String VERSION;
+    public static final String UPSTREAM_COMMIT;
+
+    static {
+        Properties properties = loadProperties();
+        VERSION = require(properties, "version");
+        UPSTREAM_COMMIT = require(properties, "upstreamCommit");
+    }
 
     private BuildInfo() {
+    }
+
+
+    private static Properties loadProperties() {
+        Properties properties = new Properties();
+        try (InputStream input = BuildInfo.class.getResourceAsStream("build-info.properties")) {
+            if (input == null) {
+                throw new IllegalStateException("Missing generated build-info.properties");
+            }
+            properties.load(input);
+            return properties;
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to read generated build metadata", e);
+        }
+    }
+
+
+    private static String require(Properties properties, String key) {
+        String value = properties.getProperty(key);
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalStateException("Missing build metadata property: " + key);
+        }
+        return value;
     }
 
     public static String getDisplayVersion() {

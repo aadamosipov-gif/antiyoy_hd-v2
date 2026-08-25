@@ -3,12 +3,13 @@ plugins {
 }
 
 group = 'io.github.aadamosipovgif'
-version = '0.0.0-m0'
+version = providers.gradleProperty('projectVersion').get()
 
 ext {
     gdxVersion = '1.14.2'
     junitVersion = '5.13.4'
     junitPlatformVersion = '1.13.4'
+    upstreamCommit = providers.gradleProperty('upstreamCommit').get()
 }
 
 subprojects {
@@ -28,6 +29,8 @@ subprojects {
 
         tasks.withType(Test).configureEach {
             useJUnitPlatform()
+            systemProperty 'project.version', rootProject.version.toString()
+            systemProperty 'project.upstreamCommit', rootProject.upstreamCommit
             testLogging {
                 events 'failed', 'skipped'
                 exceptionFormat 'full'
@@ -66,5 +69,5 @@ tasks.named('atlasVerify') {
 tasks.register('checkAll') {
     group = 'verification'
     description = 'Runs unit tests, atlas verification, desktop compilation, and desktop distribution.'
-    dependsOn ':core:test', ':tools:test', ':lwjgl3:classes', ':lwjgl3:dist', 'atlasVerify'
+    dependsOn ':core:test', ':tools:test', ':lwjgl3:classes', ':lwjgl3:verifyDist', 'atlasVerify'
 }

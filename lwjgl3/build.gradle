@@ -34,7 +34,54 @@ tasks.register('dist', Jar) {
     from {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
     }
+    from(rootProject.file('NOTICE_NONCOMMERCIAL.md')) {
+        into 'META-INF'
+    }
     exclude 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.SF'
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+}
+
+tasks.register('verifyDist') {
+    group = 'verification'
+    description = 'Verifies the desktop JAR carries deterministic build metadata and the non-commercial notice.'
+    def distTask = tasks.named('dist', Jar)
+    def archive = distTask.flatMap { it.archiveFile }
+    def notice = rootProject.layout.projectDirectory.file('NOTICE_NONCOMMERCIAL.md')
+    def expectedProjectVersion = project.version.toString()
+    def expectedUpstreamCommit = rootProject.upstreamCommit.toString()
+    dependsOn distTask
+    inputs.file archive
+    inputs.file notice
+    inputs.property 'expectedProjectVersion', expectedProjectVersion
+    inputs.property 'expectedUpstreamCommit', expectedUpstreamCommit
+
+    doLast {
+        java.util.zip.ZipFile zipFile = new java.util.zip.ZipFile(archive.get().asFile)
+        try {
+            java.util.zip.ZipEntry noticeEntry = zipFile.getEntry('META-INF/NOTICE_NONCOMMERCIAL.md')
+            if (noticeEntry == null) {
+                throw new GradleException('Desktop distribution is missing META-INF/NOTICE_NONCOMMERCIAL.md')
+            }
+            byte[] packagedNotice = zipFile.getInputStream(noticeEntry).bytes
+            if (!java.util.Arrays.equals(packagedNotice, notice.asFile.bytes)) {
+                throw new GradleException('Packaged non-commercial notice differs from repository notice')
+            }
+
+            java.util.zip.ZipEntry buildInfoEntry = zipFile.getEntry('yio/tro/onliyoy/build-info.properties')
+            if (buildInfoEntry == null) {
+                throw new GradleException('Desktop distribution is missing generated build metadata')
+            }
+            Properties buildInfo = new Properties()
+            zipFile.getInputStream(buildInfoEntry).withCloseable { buildInfo.load(it) }
+            if (buildInfo.getProperty('version') != expectedProjectVersion) {
+                throw new GradleException('Runtime build version differs from artifact project version')
+            }
+            if (buildInfo.getProperty('upstreamCommit') != expectedUpstreamCommit) {
+                throw new GradleException('Runtime upstream provenance differs from the build configuration')
+            }
+        } finally {
+            zipFile.close()
+        }
+    }
 }
