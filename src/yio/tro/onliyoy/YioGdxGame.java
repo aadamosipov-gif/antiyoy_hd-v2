@@ -585,4 +585,11 @@ public class YioGdxGame extends ApplicationAdapter implements InputProcessor {
     }
 
 
+    @Override
+    public void dispose() {
+        SoundManager.shutdown();
+        super.dispose();
+    }
+
+
 }
