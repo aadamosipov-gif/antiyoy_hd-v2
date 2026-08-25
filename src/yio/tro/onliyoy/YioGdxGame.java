@@ -80,10 +80,12 @@ public class YioGdxGame extends ApplicationAdapter implements InputProcessor {
     public RejoinWorker rejoinWorker;
     public IBillingManagerYio billingManager;
     public HumanImitationWorker humanImitationWorker;
+    private boolean offlineModeOnStartup;
 
 
     @Override
     public void create() {
+        System.out.println(BuildInfo.getDisplayVersion());
         loadedResources = false;
         batch = new SpriteBatch();
         splashManager = new SplashManager(this);
@@ -101,6 +103,16 @@ public class YioGdxGame extends ApplicationAdapter implements InputProcessor {
         stage = new Stage();
         currentTest = null;
         minimized = false;
+    }
+
+
+    public void setOfflineModeOnStartup(boolean offlineModeOnStartup) {
+        this.offlineModeOnStartup = offlineModeOnStartup;
+    }
+
+
+    public boolean isOfflineModeOnStartup() {
+        return offlineModeOnStartup;
     }
 
 
@@ -501,6 +513,12 @@ public class YioGdxGame extends ApplicationAdapter implements InputProcessor {
     }
 
 
+    @Override
+    public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+        return false;
+    }
+
+
     private void touchUpReaction(int screenX, int screenY, int pointer, int button) {
         if (menuControllerYio.touchUp(screenX, h - screenY, pointer, button)) return;
 
@@ -564,6 +582,13 @@ public class YioGdxGame extends ApplicationAdapter implements InputProcessor {
         instance.killInstance();
 
         Gdx.app.exit();
+    }
+
+
+    @Override
+    public void dispose() {
+        SoundManager.shutdown();
+        super.dispose();
     }
 
 

@@ -1,0 +1,73 @@
+plugins {
+    id 'base'
+}
+
+group = 'io.github.aadamosipovgif'
+version = providers.gradleProperty('projectVersion').get()
+
+ext {
+    gdxVersion = '1.14.2'
+    junitVersion = '5.13.4'
+    junitPlatformVersion = '1.13.4'
+    upstreamCommit = providers.gradleProperty('upstreamCommit').get()
+}
+
+subprojects {
+    group = rootProject.group
+    version = rootProject.version
+
+    plugins.withId('java') {
+        java {
+            sourceCompatibility = JavaVersion.VERSION_1_8
+            targetCompatibility = JavaVersion.VERSION_1_8
+        }
+
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = 'UTF-8'
+            options.release = 8
+        }
+
+        tasks.withType(Test).configureEach {
+            useJUnitPlatform()
+            systemProperty 'project.version', rootProject.version.toString()
+            systemProperty 'project.upstreamCommit', rootProject.upstreamCommit
+            testLogging {
+                events 'failed', 'skipped'
+                exceptionFormat 'full'
+            }
+        }
+
+        dependencies {
+            testRuntimeOnly "org.junit.platform:junit-platform-launcher:${rootProject.junitPlatformVersion}"
+        }
+    }
+}
+
+tasks.register('atlasVerify', JavaExec) {
+    group = 'verification'
+    description = 'Verifies reproducible source atlases and validates packed-only atlas manifests.'
+    dependsOn ':tools:classes'
+    classpath = project(':tools').sourceSets.main.runtimeClasspath
+    mainClass = 'yio.tro.onliyoy.tools.atlas.AtlasTool'
+    args '--verify', rootProject.file('assets').absolutePath
+}
+
+tasks.register('atlasRebuild', JavaExec) {
+    group = 'assets'
+    description = 'Rebuilds source atlases deterministically. Review all resulting binary changes.'
+    dependsOn ':tools:classes'
+    classpath = project(':tools').sourceSets.main.runtimeClasspath
+    mainClass = 'yio.tro.onliyoy.tools.atlas.AtlasTool'
+    args '--write', rootProject.file('assets').absolutePath
+    finalizedBy 'atlasVerify'
+}
+
+tasks.named('atlasVerify') {
+    mustRunAfter 'atlasRebuild'
+}
+
+tasks.register('checkAll') {
+    group = 'verification'
+    description = 'Runs unit tests, atlas verification, desktop compilation, and desktop distribution.'
+    dependsOn ':core:test', ':tools:test', ':lwjgl3:classes', ':lwjgl3:verifyDist', 'atlasVerify'
+}

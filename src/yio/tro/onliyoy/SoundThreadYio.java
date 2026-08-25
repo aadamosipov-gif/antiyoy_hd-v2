@@ -2,40 +2,61 @@ package yio.tro.onliyoy;
 
 import com.badlogic.gdx.audio.Sound;
 
+import java.util.concurrent.atomic.AtomicReference;
+
 public class SoundThreadYio extends Thread {
 
 
-    Sound currentSound;
-    boolean running;
-    boolean readyToPlaySound;
+    private final AtomicReference<Sound> pendingSound;
+    private volatile boolean running;
 
 
-    public void playSound(Sound sound) {
-        setCurrentSound(sound);
-        readyToPlaySound = true;
+    public SoundThreadYio() {
+        super("antiyoy-sound");
+        pendingSound = new AtomicReference<>();
+        running = true;
     }
 
 
-    public void setCurrentSound(Sound currentSound) {
-        this.currentSound = currentSound;
+    public void playSound(Sound sound) {
+        if (!running || sound == null) return;
+        pendingSound.set(sound);
+        interrupt();
     }
 
 
     @Override
     public void run() {
-        running = true;
-
         while (running) {
-            if (readyToPlaySound) {
-                readyToPlaySound = false;
-                SoundManager.playSoundDirectly(currentSound);
+            Sound sound = pendingSound.getAndSet(null);
+            if (running && sound != null) {
+                SoundManager.playSoundDirectly(sound);
             }
 
             try {
                 Thread.sleep(15);
             } catch (InterruptedException e) {
-
+                // Re-check the volatile lifecycle flag and any newly queued sound.
             }
         }
+
+        pendingSound.set(null);
+    }
+
+
+    public void shutdown() {
+        running = false;
+        pendingSound.set(null);
+        interrupt();
+    }
+
+
+    public boolean awaitTermination(long timeoutMillis) {
+        try {
+            join(timeoutMillis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return !isAlive();
     }
 }
