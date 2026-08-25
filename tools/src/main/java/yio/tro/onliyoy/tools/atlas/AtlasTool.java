@@ -51,7 +51,7 @@ public final class AtlasTool {
     static void verifyOrWrite(Path directory, boolean write) throws IOException {
         AtlasManifest committed = AtlasManifest.read(directory.resolve(STRUCTURE_NAME));
         AtlasManifest generated = AtlasManifest.fromSprites(directory, committed.compression, committed.width);
-        if (!committed.entries.equals(generated.entries)) {
+        if (!write && !committed.entries.equals(generated.entries)) {
             throw new IllegalStateException("Atlas layout is stale: " + directory);
         }
 
@@ -62,7 +62,8 @@ public final class AtlasTool {
             try {
                 ImageIO.write(generatedImage, "png", temporary.toFile());
                 Files.move(temporary, texture, StandardCopyOption.REPLACE_EXISTING);
-                Files.write(directory.resolve(STRUCTURE_NAME), generated.encode().getBytes(StandardCharsets.UTF_8));
+                Files.write(directory.resolve(STRUCTURE_NAME),
+                        generated.encode(committed.lineSeparator).getBytes(StandardCharsets.UTF_8));
             } finally {
                 Files.deleteIfExists(temporary);
             }
@@ -126,15 +127,21 @@ public final class AtlasTool {
         final String compression;
         final int width;
         final List<AtlasEntry> entries;
+        final String lineSeparator;
 
-        AtlasManifest(String compression, int width, List<AtlasEntry> entries) {
+        AtlasManifest(String compression, int width, List<AtlasEntry> entries, String lineSeparator) {
             this.compression = compression;
             this.width = width;
             this.entries = entries;
+            this.lineSeparator = lineSeparator;
         }
 
         static AtlasManifest read(Path path) throws IOException {
-            List<String> lines = Files.readAllLines(path, StandardCharsets.UTF_8);
+            String text = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+            String lineSeparator = text.contains("\r\n") ? "\r\n" : "\n";
+            String[] splitLines = text.split("\\r?\\n");
+            List<String> lines = new ArrayList<String>();
+            Collections.addAll(lines, splitLines);
             if (lines.size() < 3 || !lines.get(0).startsWith("compression=") || !lines.get(1).startsWith("rows=")) {
                 throw new IllegalStateException("Invalid atlas manifest: " + path);
             }
@@ -144,7 +151,7 @@ public final class AtlasTool {
             for (int index = 2; index < lines.size(); index++) {
                 if (!lines.get(index).trim().isEmpty()) entries.add(AtlasEntry.parse(lines.get(index)));
             }
-            return new AtlasManifest(compression, width, entries);
+            return new AtlasManifest(compression, width, entries, lineSeparator);
         }
 
         static AtlasManifest fromSprites(Path directory, String compression, int width) throws IOException {
@@ -174,7 +181,7 @@ public final class AtlasTool {
                 x += entry.width + 1;
                 rowHeight = Math.max(rowHeight, entry.height);
             }
-            return new AtlasManifest(compression, width, entries);
+            return new AtlasManifest(compression, width, entries, "\n");
         }
 
         BufferedImage render(Path directory) throws IOException {
@@ -199,10 +206,14 @@ public final class AtlasTool {
         }
 
         String encode() {
+            return encode("\n");
+        }
+
+        String encode(String lineSeparator) {
             StringBuilder builder = new StringBuilder();
-            builder.append("compression=").append(compression).append('\n');
-            builder.append("rows=").append(width).append('\n');
-            for (AtlasEntry entry : entries) builder.append(entry).append('\n');
+            builder.append("compression=").append(compression).append(lineSeparator);
+            builder.append("rows=").append(width).append(lineSeparator);
+            for (AtlasEntry entry : entries) builder.append(entry).append(lineSeparator);
             return builder.toString();
         }
     }

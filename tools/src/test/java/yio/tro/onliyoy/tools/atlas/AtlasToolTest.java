@@ -19,7 +19,7 @@ class AtlasToolTest {
     Path directory;
 
     @Test
-    void generatesStableHeightThenNameLayoutAndVerifiesPixels() throws Exception {
+    void generatesStableHeightThenNameLayoutAndPreservesManifestLineEndings() throws Exception {
         writeSprite("z.png", 2, 3, Color.RED);
         writeSprite("a.png", 2, 3, Color.GREEN);
         writeSprite("short.png", 3, 1, Color.BLUE);
@@ -28,8 +28,14 @@ class AtlasToolTest {
         String expected = "compression=2.0\nrows=8\na.png#0 0 2 3\nz.png#3 0 2 3\nshort.png#0 4 3 1\n";
         assertEquals(expected, generated.encode());
 
-        Files.write(directory.resolve("atlas_structure.txt"), expected.getBytes(StandardCharsets.UTF_8));
+        String expectedCrLf = expected.replace("\n", "\r\n");
+        Files.write(directory.resolve("atlas_structure.txt"), expectedCrLf.getBytes(StandardCharsets.UTF_8));
         ImageIO.write(generated.render(directory), "png", directory.resolve("atlas_texture.png").toFile());
+
+        AtlasTool.verifyOrWrite(directory, true);
+        String rebuilt = new String(Files.readAllBytes(directory.resolve("atlas_structure.txt")), StandardCharsets.UTF_8);
+        assertEquals(expectedCrLf, rebuilt);
+
         AtlasTool.verifyOrWrite(directory, false);
         assertTrue(Files.size(directory.resolve("atlas_texture.png")) > 0);
     }

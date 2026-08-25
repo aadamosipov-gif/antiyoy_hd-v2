@@ -56,6 +56,11 @@ tasks.register('atlasRebuild', JavaExec) {
     classpath = project(':tools').sourceSets.main.runtimeClasspath
     mainClass = 'yio.tro.onliyoy.tools.atlas.AtlasTool'
     args '--write', rootProject.file('assets').absolutePath
+    finalizedBy 'atlasVerify'
+}
+
+tasks.named('atlasVerify') {
+    mustRunAfter 'atlasRebuild'
 }
 
 tasks.register('checkAll') {
