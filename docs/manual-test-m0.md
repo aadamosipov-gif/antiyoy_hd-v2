@@ -17,3 +17,27 @@ Record OS, JDK, commit, window scale, and the exact result of each step. Start f
 13. Run `git status --short`; confirm the build and runtime created no uncommitted files.
 
 A compile-only or headless-only run is not a substitute for steps 2–11.
+
+## Recorded Windows result — 2026-08-25
+
+The tester reported the following observations from a real Windows desktop run of the Milestone 0 build.
+
+### PASS
+
+- The real Windows desktop build launched successfully.
+- The game rendered correctly and remained responsive.
+- Existing single-player gameplay was observed and appeared normal.
+- No obvious rendering problems were observed.
+- No obvious input problems were observed.
+
+### Unresolved — not reported as tested
+
+- Playing at least three turns.
+- Completing at least one normal move or build action.
+- Creating a manual save.
+- Returning to the main menu through the game UI.
+- Loading the same manual save.
+- Verifying that turn, map, ownership, money, units, and buildings remained correct after loading.
+- Exiting cleanly through the game UI.
+
+The exact JDK, commit displayed by the build log, window scale, save slot, and detailed step-by-step observations were not supplied with this result. The unresolved items must not be treated as passes.
