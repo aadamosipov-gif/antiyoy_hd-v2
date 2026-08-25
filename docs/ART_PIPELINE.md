@@ -29,6 +29,8 @@ The replacement sorts by descending height then filename, applies the upstream o
 
 The nine directories under `assets/game/skins/` contain only packed textures and structures, not their source sprites. They can be structurally validated but cannot be regenerated from this checkout. Obtain and approve their source asset set before changing those atlases.
 
+Legacy `atlas_structure.txt` files are CRLF byte sequences. A specific `.gitattributes` rule marks every `assets/**/atlas_structure.txt` as `-text`, so checkout/staging does not normalize those committed bytes. The runtime parser and replacement atlas tool both accept CRLF and LF without truncating coordinates or dimensions; parser regressions cover `rows=1024` and an entry height of `160` in both forms.
+
 ## Change policy
 
 - Never hand-edit `atlas_texture.png` or packed coordinates.

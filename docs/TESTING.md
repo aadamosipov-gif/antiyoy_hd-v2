@@ -17,9 +17,13 @@ Run the complete Milestone 0 gate:
 The core test suite includes:
 
 - a headless libGDX backend smoke test for core initialization-safe utilities;
-- a deterministic level-code smoke test that exports a small core model, loads the existing core sections through the real import workers, and verifies exact re-export.
+- a deterministic level-code smoke test that exports a small core model, loads the existing core sections through the real import workers, and verifies exact re-export;
+- an import-only semantic test for the immutable upstream `120bd3c` legacy level-code fixture;
+- sound-worker lifecycle tests for playback, prompt/idempotent shutdown, and post-termination native resource disposal;
+- LF/CRLF atlas parser regression tests that also reject malformed dimensions;
+- a build metadata test that ties the runtime version/provenance to the authoritative Gradle properties.
 
-The tools suite tests deterministic atlas ordering/layout and pixel verification. `checkAll` also compiles the LWJGL3 launcher and builds its distribution. HTML results are written under each module's `build/reports/tests/test/` directory.
+The tools suite tests deterministic atlas ordering/layout and pixel verification. `checkAll` also compiles the LWJGL3 launcher, builds its distribution, and verifies that the JAR carries the exact repository non-commercial notice plus matching runtime/artifact build metadata. HTML results are written under each module's `build/reports/tests/test/` directory.
 
 ## Existing upstream simulations
 
@@ -34,4 +38,4 @@ These simulations may be long-running and may affect local preferences. Record t
 
 ## Graphical testing
 
-Compilation and headless success do not prove a window can open. For desktop-facing work, run `lwjgl3:run` on a machine with a display, confirm the build string appears in the console, and complete `docs/manual-test-m0.md`. CI does not use Xvfb because the stable gate does not require a graphical smoke path.
+Compilation and headless success do not prove a window can open or that closing it terminates the real desktop JVM. For desktop-facing work, run `lwjgl3:run` on a Windows machine with a display, confirm the build string appears in the console, and complete both exit paths in `docs/manual-test-m0.md`. CI does not use Xvfb because the stable gate does not require a graphical smoke path.

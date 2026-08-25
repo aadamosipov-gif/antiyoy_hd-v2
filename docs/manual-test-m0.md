@@ -41,3 +41,22 @@ The tester reported the following observations from a real Windows desktop run o
 - Exiting cleanly through the game UI.
 
 The exact JDK, commit displayed by the build log, window scale, save slot, and detailed step-by-step observations were not supplied with this result. The unresolved items must not be treated as passes.
+
+## Required post-fix manual retest — PENDING
+
+The sound shutdown and atlas parser fixes were made after the recorded run above. Automated/headless tests do not prove graphical correctness, live audio, or real JVM process termination. On the latest PR head, report each item independently; all are unresolved until real Windows evidence is supplied.
+
+- [ ] **A.** Launch the game on Windows.
+- [ ] **B.** Play at least three turns.
+- [ ] **C.** Perform at least one legal move.
+- [ ] **D.** Perform at least one normal build/purchase.
+- [ ] **E.** Save to a named slot.
+- [ ] **F.** Return to the main menu through the UI.
+- [ ] **G.** Load the same slot.
+- [ ] **H.** Verify turn, ownership, money, unit positions, and buildings.
+- [ ] **I.** Exit using the in-game Exit control and verify the Java process disappears.
+- [ ] **J.** Launch again.
+- [ ] **K.** Close using the native window X button and verify the Java process disappears.
+- [ ] **L.** Confirm there is no exception or stack trace.
+- [ ] **M.** Confirm graphics and atlas regions look correct.
+- [ ] **N.** Confirm audio still works before exit.
