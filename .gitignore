@@ -1,0 +1,20 @@
+# Operating-system metadata
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# Gradle and Java build output
+.gradle/
+**/build/
+out/
+*.class
+
+# IDE metadata
+.idea/
+*.iml
+.vscode/
+
+# Runtime-local preferences and crash logs
+.prefs/
+hs_err_pid*
+replay_pid*

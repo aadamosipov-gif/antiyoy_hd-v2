@@ -1,0 +1,28 @@
+plugins {
+    id 'java-library'
+}
+
+sourceSets {
+    main {
+        java.srcDirs = [rootProject.file('src')]
+        resources.srcDirs = [rootProject.file('assets')]
+    }
+    test {
+        java.srcDirs = [file('src/test/java')]
+    }
+}
+
+dependencies {
+    api "com.badlogicgames.gdx:gdx:${rootProject.gdxVersion}"
+    implementation "com.badlogicgames.gdx:gdx-freetype:${rootProject.gdxVersion}"
+
+    testImplementation platform("org.junit:junit-bom:${rootProject.junitVersion}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "com.badlogicgames.gdx:gdx-backend-headless:${rootProject.gdxVersion}"
+    testRuntimeOnly "com.badlogicgames.gdx:gdx-platform:${rootProject.gdxVersion}:natives-desktop"
+    testRuntimeOnly "com.badlogicgames.gdx:gdx-freetype-platform:${rootProject.gdxVersion}:natives-desktop"
+}
+
+tasks.named('processResources') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

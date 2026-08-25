@@ -45,7 +45,7 @@ public class MenuControllerYio {
 
     public void createInitialScene() {
         yioGdxGame.applyBackground(BackgroundYio.black);
-        if (YioGdxGame.platformType == PlatformType.ios) {
+        if (YioGdxGame.platformType == PlatformType.ios || yioGdxGame.isOfflineModeOnStartup()) {
             yioGdxGame.netRoot.enableOfflineMode();
             Scenes.mainLobby.create();
             yioGdxGame.generalBackgroundManager.spawnParticles();

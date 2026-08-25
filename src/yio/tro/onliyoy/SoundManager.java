@@ -42,7 +42,7 @@ public class SoundManager {
 
 
     private static String getExtension() {
-        if (YioGdxGame.platformType == PlatformType.ios) {
+        if (YioGdxGame.platformType == PlatformType.ios || YioGdxGame.platformType == PlatformType.pc) {
             return ".mp3";
         }
         return ".ogg";

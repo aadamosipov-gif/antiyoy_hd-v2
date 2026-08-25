@@ -1,0 +1,40 @@
+plugins {
+    id 'application'
+}
+
+application {
+    mainClass = 'yio.tro.onliyoy.lwjgl3.Lwjgl3Launcher'
+}
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:${rootProject.gdxVersion}"
+    runtimeOnly "com.badlogicgames.gdx:gdx-platform:${rootProject.gdxVersion}:natives-desktop"
+    runtimeOnly "com.badlogicgames.gdx:gdx-freetype-platform:${rootProject.gdxVersion}:natives-desktop"
+}
+
+tasks.named('run', JavaExec) {
+    workingDir = rootProject.file('assets')
+    standardInput = System.in
+    if (System.getProperty('os.name').toLowerCase().contains('mac')) {
+        jvmArgs '-XstartOnFirstThread'
+    }
+}
+
+tasks.register('dist', Jar) {
+    group = 'distribution'
+    description = 'Builds a runnable desktop fat JAR with game assets.'
+    dependsOn classes, ':core:jar'
+    archiveFileName = "antiyoy-hd-${project.version}.jar"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': application.mainClass.get()
+    }
+    from sourceSets.main.output
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    exclude 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.SF'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
